@@ -40,7 +40,7 @@ In v0.3.24 and later, **Edit game profile → Sending → Casual chat formatting
 - **Lowercase** writes every game term in lowercase (“elwynn forest”).
 - **Off** leaves transcripts unchanged.
 
-Correction runs only when the transcription language is English or Auto Detect (and with Parakeet), never for slash commands, and never on a spoken channel prefix. With correction on, “guide” as the first word selects guild chat when the profile has a guild channel, because the model often hears “guild” that way; “guide” elsewhere in a message is left alone.
+Correction runs only when the transcription language is English or Auto Detect (and with Parakeet), never for slash commands, and never on a spoken channel prefix. With correction on, “guide” followed directly by a comma or colon at the start (“guide, anyone around?”) selects guild chat when the profile has a guild channel, because the model often hears “guild” that way. “Guide me to Ironforge” and “guide” elsewhere in a message are left alone. For terms such as The Barrens, “the” is optional and keeps the casing you spoke (“in the Barrens”).
 
 Decktation includes four presets defined in [`defaults/game_presets.json`](../defaults/game_presets.json):
 

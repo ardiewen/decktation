@@ -28,9 +28,14 @@ def _sound(text):
 class TermDictionary:
     def __init__(self, data):
         self.terms = {}  # normalized words tuple -> game spelling
+        self.the_terms = set()  # spellings whose leading "The" is optional ("The Barrens")
         # first two sound-key characters -> compact length -> [(compact, key, spelling, matchers)]
         self.buckets = {}
         for term in data.get("terms", []):
+            if term.startswith("The "):
+                # Match without "the"; a spoken "the" stays as the speaker said it.
+                term = term[4:]
+                self.the_terms.add(term)
             words = tuple(filter(None, map(_norm, term.split())))
             self.terms[words] = term
             compact = "".join(words)
@@ -59,15 +64,7 @@ class TermDictionary:
             raise ValueError(f"Unknown term casing: {casing!r}")
         if casing == "off" or not text:
             return text
-        # (start, end, lead, core, trail) per whitespace-separated token; a possessive 's is trail.
-        tokens = []
-        for token in re.finditer(r"\S+", text):
-            value = token.group()
-            lead = re.match(r"^\W*", value).group()
-            trail = re.search(r"(?:['\u2019]s)?\W*$", value[len(lead):]).group()
-            tokens.append((token.start(), token.end(), lead, value[len(lead):len(value) - len(trail)], trail))
-        words = [_norm(core) for _, _, _, core, _ in tokens]
-        possessive = [bool(re.match(r"['\u2019]s", trail)) for *_, trail in tokens]
+        tokens, words, possessive = self._tokens(text)
         replacements, conditional_found, term_count = [], [], 0
         i = 0
         while i < len(tokens):
@@ -94,14 +91,26 @@ class TermDictionary:
             text = text[:begin] + spelling + text[end:]
         return text
 
+    @staticmethod
+    def _tokens(text):
+        """(start, end, lead, core, trail) per whitespace token, normalized cores, and possessive flags."""
+        tokens = []
+        for token in re.finditer(r"\S+", text):
+            value = token.group()
+            lead = re.match(r"^\W*", value).group()
+            trail = re.search(r"(?:['\u2019]s)?\W*$", value[len(lead):]).group()  # A possessive 's is trail.
+            tokens.append((token.start(), token.end(), lead, value[len(lead):len(value) - len(trail)], trail))
+        words = [_norm(core) for _, _, _, core, _ in tokens]
+        possessive = [bool(re.match(r"['\u2019]s", trail)) for *_, trail in tokens]
+        return tokens, words, possessive
+
     def starts_with_term(self, text):
-        """Whether text begins with a game term in its game spelling ("Elwynn Forest has ...")."""
-        tokens = text.split()
-        if not tokens:
-            return False
-        core = re.sub(r"^\W+|(?:['\u2019]s)?\W*$", "", tokens[0])
-        match = self._match([_norm(token) for token in tokens], [False] * len(tokens), 0)
-        return bool(match) and not match[2] and core == match[1].split()[0]
+        """Whether text begins with a game term in its game spelling ("Elwynn Forest's ...", "The Barrens ...")."""
+        tokens, words, possessive = self._tokens(text)
+        start = 1 if words[:1] == ["the"] and len(words) > 1 and tokens[0][3] == "The" else 0
+        match = words and self._match(words, possessive, start)
+        return (bool(match) and not match[2] and (not start or match[1] in self.the_terms)
+                and tokens[start][3] == match[1].split()[0])
 
     def _match(self, words, possessive, start):
         """Best (size, spelling, needs_context) for a span starting at start, or None."""
@@ -146,18 +155,19 @@ class TermDictionary:
                     sound_bound = 2 * min(len(key), len(term_key)) / (len(key) + len(term_key) or 1)
                     if (spelling_bound + sound_bound) / 2 - penalty < _THRESHOLD:
                         continue
+                    # A tie goes to the longer span ("storm wind city" is Stormwind City).
                     score = self._score(span, compact, key, term_compact, spelling, matchers,
-                                        penalty, best and best[0])
+                                        penalty, best and best[0], bool(best) and size > best[1])
                     if score is not None:
                         best = (score, size, spelling)
         return best and (best[1], best[2], False)
 
     @staticmethod
-    def _score(span, compact, key, term_compact, spelling, matchers, penalty, best):
+    def _score(span, compact, key, term_compact, spelling, matchers, penalty, best, wins_tie):
         """Fuzzy score of a span against a term, or None unless it reaches the threshold and beats best."""
         def reaches(spelling_ratio, sound_ratio):
             score = (spelling_ratio + sound_ratio) / 2 - penalty
-            return score >= _THRESHOLD and (best is None or score > best)
+            return score >= _THRESHOLD and (best is None or score > best or (wins_tie and score == best))
         if compact.endswith("s") and not term_compact.endswith("s"):
             return None  # Never drop a plural s ("iron forges" is not Ironforge).
         term_words = spelling.lower().split()

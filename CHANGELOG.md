@@ -13,8 +13,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   Detect transcription, for example “elwin forest” becomes “Elwynn Forest”.
   Choose **Game spelling**, **Lowercase**, or **Off** under **Edit game profile →
   Sending → Game term spelling**. Game spelling also capitalizes abbreviations
-  such as “lfg” → “LFG”. In that profile, “guide” as the first word selects
-  guild chat.
+  such as “lfg” → “LFG”. In that profile, a leading “guide,” or “guide:”
+  selects guild chat.
 
 ## [0.3.31] - 2026-11-29
 

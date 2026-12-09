@@ -19,7 +19,7 @@ DICTIONARY = TermDictionary.load(
     ("darn assus is far", "Darnassus is far"),
     ("orgrimar portal please", "Orgrimmar portal please"),
     ("cast frost bolt on him", "cast Frostbolt on him"),
-    ("is the barrens chat active", "is The Barrens chat active"),
+    ("is the barrens chat active", "is the Barrens chat active"),
     ("heading to river glades", "heading to Riverglades"),
     ("meet at rog mar", "meet at Rog'mar"),
     ("lfg crawl dock stronghold", "LFG Krol'dok Stronghold"),
@@ -156,3 +156,37 @@ def test_starts_with_term_needs_the_game_spelling_first():
 
 def test_first_word_channels_are_loaded():
     assert DICTIONARY.first_word_channels == {"guide": "guild"}
+
+
+@pytest.mark.parametrize("heard, expected", [
+    ("barrens chat", "Barrens chat"),
+    ("in the barrens", "in the Barrens"),
+    ("The barrens is huge", "The Barrens is huge"),
+])
+def test_leading_the_of_a_term_is_optional_and_keeps_speaker_casing(heard, expected):
+    assert DICTIONARY.correct(heard) == expected
+
+
+def test_leading_the_term_in_lowercase_mode():
+    assert DICTIONARY.correct("in the barrens", "lower") == "in the barrens"
+
+
+def test_longer_span_wins_a_tie():
+    assert DICTIONARY.correct("storm wind city is pretty") == "Stormwind City is pretty"
+    assert DICTIONARY.correct("stormwind guards") == "Stormwind guards"
+
+
+def test_fire_bolt_is_firebolt():
+    assert DICTIONARY.correct("fire bolt him") == "Firebolt him"
+    assert DICTIONARY.correct("cast fire ball") == "cast Fireball"
+
+
+@pytest.mark.parametrize("text", ["Orgrimmar's bank is busy", "Goldshire's inn",
+                                  "Elwynn Forest's wolves are mean", "The Barrens is huge"])
+def test_starts_with_term_accepts_possessives_and_the(text):
+    assert DICTIONARY.starts_with_term(text)
+
+
+def test_starts_with_term_rejects_a_plain_the():
+    assert not DICTIONARY.starts_with_term("The forest is quiet")
+    assert not DICTIONARY.starts_with_term("the Barrens")

@@ -57,7 +57,7 @@ def test_forever_preset_defaults_to_game_casing():
 
 def test_guide_as_first_word_selects_guild():
     assert dictate(service("guide, anyone around?")) == ("guild", "anyone around?", True)
-    assert dictate(service("Guide anyone around")) == ("guild", "anyone around", True)
+    assert dictate(service("Guide: anyone around")) == ("guild", "anyone around", True)
 
 
 def test_guide_elsewhere_is_untouched():
@@ -156,3 +156,41 @@ def test_dictionary_module_and_data_are_installed():
             root / script).read_text()
     assert 'cp "$SOURCE_DIR/defaults/wow_forever_dictionary.json" "$PLUGIN_DIR/"' in (
         root / "install_to_decky.sh").read_text()
+
+
+@pytest.mark.parametrize("heard", ["Guide me to Ironforge", "Guide says go left",
+                                   "guide anyone around", "Guide."])
+def test_guide_routes_only_with_comma_or_colon(heard):
+    channel, message, spoken = dictate(service(heard))
+    assert (channel, spoken) == ("say", False)
+    assert message.lower().startswith("guide")
+
+
+def test_real_triggers_keep_space_separator():
+    assert dictate(service("guild anyone around"))[0] == "guild"
+
+
+@pytest.mark.parametrize("heard, expected", [
+    ("Orgrimmar's bank is busy", "Orgrimmar's bank is busy"),
+    ("orgrimmar's bank is busy", "Orgrimmar's bank is busy"),
+    ("goldshire's inn", "Goldshire's inn"),
+    ("Elwin forest's wolves are mean", "Elwynn Forest's wolves are mean"),
+    ("The barrens is huge", "The Barrens is huge"),
+])
+def test_casual_formatting_keeps_leading_possessive_term(heard, expected):
+    assert dictate(service(heard))[1] == expected
+
+
+def test_preset_switch_between_check_and_use_keeps_one_snapshot():
+    # The switch lands after the service decided to correct, before the dictionary is used.
+    voice = service("party, allwin forest has wolves")
+    channel_prefix = voice._channel_prefix
+
+    def switching_prefix(*args):
+        voice.set_preset(PRESETS["wow"])
+        return channel_prefix(*args)
+    voice._channel_prefix = switching_prefix
+    text = voice.transcribe_audio([0.0, 0.1])
+    assert text == "party, Elwynn Forest has wolves"
+    voice.set_preset(PRESETS["wow_forever"])
+    assert voice._parse_channel_and_text(text) == ("party", "Elwynn Forest has wolves", True)
