@@ -32,6 +32,7 @@ from controller_output import capture_output, open_output, press_a, press_b, Con
 from audio_runtime import ensure_audio_environment
 from clipboard_injection import temporary_clipboard
 from resident_whisper import ResidentWhisper, parakeet_command
+from term_dictionary import TermDictionary
 from xtest_keyboard import prepare_xtest_keyboard, XTestKeyboardError
 
 
@@ -272,8 +273,8 @@ def _sha256(path):
     return digest.hexdigest()
 
 
-def _format_casual_message(text: str, preserve_punctuation=False) -> str:
-    """Format text for casual gaming chat."""
+def _format_casual_message(text: str, preserve_punctuation=False, keep_first=False) -> str:
+    """Format text for casual gaming chat; keep_first keeps a leading game term's capital."""
     if not text:
         return text
 
@@ -284,7 +285,7 @@ def _format_casual_message(text: str, preserve_punctuation=False) -> str:
 
     words = text.split(" ")
     first = words[0]
-    if first != "I" and not (len(first) > 1 and first.isupper()):
+    if not keep_first and first != "I" and not (len(first) > 1 and first.isupper()):
         words[0] = first[:1].lower() + first[1:]
     return " ".join(words)
 
@@ -374,6 +375,8 @@ class WoWVoiceChat:
         if self.last_channel not in self.channel_commands:
             self.last_channel = None
         self.casual_case = bool(self.preset.get("casual_case", False))
+        self.last_uncorrected_transcription = None  # In memory only, for a later local corpus tool.
+        self._load_term_dictionary()
 
     def _report_diagnostic(self, name, error=None):
         if self.diagnostic_reporter:
@@ -747,6 +750,15 @@ class WoWVoiceChat:
                 isinstance(text, _TranscriptionText) and text.slash_command
             ):
                 text = _replace_spoken_punctuation(text)
+            self.last_uncorrected_transcription = str(text)
+            if self._term_correction_active() and not (
+                isinstance(text, _TranscriptionText) and text.slash_command
+            ):
+                # Correct only the message so a spoken channel prefix still routes.
+                offset = (self._channel_prefix(text) or (None, 0))[1]
+                corrected = text[:offset] + self.term_dictionary.correct(text[offset:], self.term_casing)
+                text = (_TranscriptionText(corrected, text.spoken_terminal_period)
+                        if isinstance(text, _TranscriptionText) else corrected)
             return text
 
     def _transcribe_whisper(self, audio_input, initial_prompt, hotwords):
@@ -788,8 +800,35 @@ class WoWVoiceChat:
         self.default_channel = preset.get("default_channel", "say")
         self.channel_commands = preset.get("channels") or {"say": "", "type": ""}
         self.casual_case = bool(preset.get("casual_case", False))
+        self._load_term_dictionary()
         if self.last_channel not in self.channel_commands:
             self.last_channel = None
+
+    def _load_term_dictionary(self):
+        """Load the profile's game-term dictionary, resolved like channel_languages.json."""
+        self.term_dictionary = None
+        self.term_casing = self.preset.get("term_casing", "game")
+        if self.term_casing not in ("game", "lower", "off"):
+            self.term_casing = "game"  # A hand-edited profile must not break transcription.
+        name = self.preset.get("dictionary")
+        if not isinstance(name, str) or not name:
+            return
+        name = Path(name).name  # Only bundled files beside the plugin's other data files.
+        plugin_root = Path(os.environ.get("DECKY_PLUGIN_DIR", Path(__file__).parents[2]))
+        path = plugin_root / name
+        if not path.exists():
+            # Decky's builder flattens defaults/ into the installed plugin root.
+            path = plugin_root / "defaults" / name
+        try:
+            self.term_dictionary = TermDictionary.load(path)
+        except Exception as error:
+            logger.warning("Could not load game-term dictionary %s: %s", name, error)
+
+    def _term_correction_active(self):
+        """Dictionaries are English: correct for English, Auto Detect, and Parakeet's automatic language."""
+        language = None if self.model_size in PARAKEET_MODELS else self.transcription_language
+        return (self.term_dictionary is not None and self.term_casing != "off"
+                and language in (None, "en"))
 
     def set_remember_last_channel(self, enabled, last_channel=None):
         """Configure whether unprefixed messages reuse the last spoken channel."""
@@ -812,6 +851,27 @@ class WoWVoiceChat:
             isinstance(text, _TranscriptionText) and text.spoken_terminal_period
         )
         text = text.strip()
+        selected = self._channel_prefix(text)
+        keep_first = self.term_casing == "game" and self._term_correction_active()
+        if selected:
+            channel, offset = selected
+            message = text[offset:].strip()
+            if self.casual_case:
+                message = _format_casual_message(
+                    message, preserve_punctuation,
+                    keep_first and self.term_dictionary.starts_with_term(message))
+            return channel, message, True
+
+        channel = self.last_channel if (
+            self.remember_last_channel and self.last_channel in self.channel_commands
+        ) else self.default_channel
+        if self.casual_case:
+            text = _format_casual_message(
+                text, preserve_punctuation, keep_first and self.term_dictionary.starts_with_term(text))
+        return channel, text, False
+
+    def _channel_prefix(self, text):
+        """Return (channel, message offset) for a spoken channel prefix of stripped text, or None."""
         language = self.preset.get("channel_trigger_language", "auto")
         if not isinstance(language, str) or language == "auto":
             language = None if self.model_size in PARAKEET_MODELS else self.transcription_language
@@ -835,19 +895,14 @@ class WoWVoiceChat:
             elif channel_name is None and phrase in triggers:
                 # A longer ambiguous match cannot safely fall back to a shorter trigger.
                 selected = None
-        if selected:
-            channel, offset = selected
-            message = text[offset:].strip()
-            if self.casual_case:
-                message = _format_casual_message(message, preserve_punctuation)
-            return channel, message, True
-
-        channel = self.last_channel if (
-            self.remember_last_channel and self.last_channel in self.channel_commands
-        ) else self.default_channel
-        if self.casual_case:
-            text = _format_casual_message(text, preserve_punctuation)
-        return channel, text, False
+        first = _CHANNEL_SEPARATOR.search(text)
+        if not selected and first and self._term_correction_active():
+            # A dictionary may name first words the model mishears for a channel ("guide" -> guild).
+            channel_name = self.term_dictionary.first_word_channels.get(
+                _normalize_channel_trigger(text[:first.start()]))
+            if channel_name in self.channel_commands:
+                selected = channel_name, first.end()
+        return selected
 
     def _spoken_punctuation_active(self):
         return self.spoken_punctuation and self.transcription_language in (None, "en")

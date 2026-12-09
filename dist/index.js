@@ -126,6 +126,7 @@
     var Mute$9 = "Mute";
     var On$9 = "On";
     var Off$9 = "Off";
+    var Lowercase$9 = "Lowercase";
     var en$1 = {
       Back: Back$9,
       Enable: Enable$9,
@@ -418,7 +419,11 @@
       "Casual chat formatting": "Casual chat formatting",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.",
       On: On$9,
-      Off: Off$9
+      Off: Off$9,
+      "Game term spelling": "Game term spelling",
+      "Game spelling": "Game spelling",
+      Lowercase: Lowercase$9,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged."
     };
 
     var af = "Afrikaans";
@@ -669,6 +674,7 @@
     var Mute$8 = "Silenciar";
     var On$8 = "Activado";
     var Off$8 = "Desactivado";
+    var Lowercase$8 = "Minúsculas";
     var es = {
       Back: Back$8,
       Enable: Enable$8,
@@ -961,7 +967,11 @@
       "Casual chat formatting": "Formato de chat informal",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Convierte la primera letra a minúscula y elimina los puntos finales automáticos. Desactívalo para conservar las mayúsculas y la puntuación de la transcripción.",
       On: On$8,
-      Off: Off$8
+      Off: Off$8,
+      "Game term spelling": "Ortografía de términos del juego",
+      "Game spelling": "Ortografía del juego",
+      Lowercase: Lowercase$8,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrige nombres del juego mal reconocidos en inglés. Ortografía del juego cambia todos los términos del juego, incluidas las abreviaturas (lfg → LFG); Minúsculas escribe todos los términos del juego en minúsculas; Desactivado deja la transcripción sin cambios."
     };
 
     var Back$7 = "Назад";
@@ -1009,6 +1019,7 @@
     var Mute$7 = "Без звука";
     var On$7 = "Вкл.";
     var Off$7 = "Выкл.";
+    var Lowercase$7 = "Строчные";
     var ru = {
       Back: Back$7,
       Enable: Enable$7,
@@ -1301,7 +1312,11 @@
       "Casual chat formatting": "Неформальное оформление чата",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Делает первую букву строчной и удаляет автоматические точки в конце. Отключите, чтобы сохранить регистр и пунктуацию расшифровки.",
       On: On$7,
-      Off: Off$7
+      Off: Off$7,
+      "Game term spelling": "Написание игровых терминов",
+      "Game spelling": "Как в игре",
+      Lowercase: Lowercase$7,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Исправляет неверно распознанные игровые названия на английском. «Как в игре» меняет все игровые термины, включая сокращения (lfg → LFG); «Строчные» пишет все игровые термины строчными буквами; «Выкл.» оставляет расшифровку без изменений."
     };
 
     var Back$6 = "Voltar";
@@ -1349,6 +1364,7 @@
     var Mute$6 = "Silenciar";
     var On$6 = "Ativado";
     var Off$6 = "Desativado";
+    var Lowercase$6 = "Minúsculas";
     var pt = {
       Back: Back$6,
       Enable: Enable$6,
@@ -1641,7 +1657,11 @@
       "Casual chat formatting": "Formatação de chat informal",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Converte a primeira letra em minúscula e remove os pontos finais automáticos. Desative para preservar as maiúsculas e a pontuação da transcrição.",
       On: On$6,
-      Off: Off$6
+      Off: Off$6,
+      "Game term spelling": "Grafia dos termos do jogo",
+      "Game spelling": "Grafia do jogo",
+      Lowercase: Lowercase$6,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrige nomes do jogo mal reconhecidos em inglês. Grafia do jogo altera todos os termos do jogo, incluindo abreviações (lfg → LFG); Minúsculas escreve todos os termos do jogo em minúsculas; Desativado mantém a transcrição inalterada."
     };
 
     var Back$5 = "Wstecz";
@@ -1689,6 +1709,7 @@
     var Mute$5 = "Wycisz";
     var On$5 = "Włączone";
     var Off$5 = "Wyłączone";
+    var Lowercase$5 = "Małe litery";
     var pl = {
       Back: Back$5,
       Enable: Enable$5,
@@ -1981,7 +2002,11 @@
       "Casual chat formatting": "Swobodne formatowanie czatu",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Zmienia pierwszą literę na małą i usuwa automatyczne kropki końcowe. Wyłącz, aby zachować wielkie litery i interpunkcję transkrypcji.",
       On: On$5,
-      Off: Off$5
+      Off: Off$5,
+      "Game term spelling": "Pisownia terminów z gry",
+      "Game spelling": "Pisownia z gry",
+      Lowercase: Lowercase$5,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Poprawia błędnie rozpoznane nazwy z gry po angielsku. Pisownia z gry zmienia każdy termin z gry, także skróty (lfg → LFG); Małe litery zapisuje każdy termin z gry małymi literami; Wyłączone pozostawia transkrypcję bez zmian."
     };
 
     var Back$4 = "뒤로";
@@ -2029,6 +2054,7 @@
     var Mute$4 = "음소거";
     var On$4 = "켜짐";
     var Off$4 = "꺼짐";
+    var Lowercase$4 = "소문자";
     var ko = {
       Back: Back$4,
       Enable: Enable$4,
@@ -2321,7 +2347,11 @@
       "Casual chat formatting": "일상적인 채팅 서식",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "첫 글자를 소문자로 바꾸고 자동으로 추가된 끝 마침표를 제거합니다. 끄면 받아쓰기의 대소문자와 문장 부호를 유지합니다.",
       On: On$4,
-      Off: Off$4
+      Off: Off$4,
+      "Game term spelling": "게임 용어 표기",
+      "Game spelling": "게임 표기",
+      Lowercase: Lowercase$4,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "영어로 잘못 인식된 게임 이름을 고칩니다. 게임 표기는 약어를 포함한 모든 게임 용어를 바꿉니다(lfg → LFG). 소문자는 모든 게임 용어를 소문자로 씁니다. 끄면 받아쓰기를 바꾸지 않습니다."
     };
 
     var Back$3 = "戻る";
@@ -2369,6 +2399,7 @@
     var Mute$3 = "ミュート";
     var On$3 = "オン";
     var Off$3 = "オフ";
+    var Lowercase$3 = "小文字";
     var ja = {
       Back: Back$3,
       Enable: Enable$3,
@@ -2661,7 +2692,11 @@
       "Casual chat formatting": "カジュアルなチャット書式",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "先頭の文字を小文字にし、自動で付いた末尾のピリオドを削除します。オフにすると、文字起こしの大文字・小文字と句読点を保持します。",
       On: On$3,
-      Off: Off$3
+      Off: Off$3,
+      "Game term spelling": "ゲーム用語の表記",
+      "Game spelling": "ゲーム内表記",
+      Lowercase: Lowercase$3,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "英語で誤認識されたゲーム内の名前を修正します。ゲーム内表記は略語を含むすべてのゲーム用語を変更します（lfg → LFG）。小文字はすべてのゲーム用語を小文字で書きます。オフにすると文字起こしを変更しません。"
     };
 
     var Back$2 = "Zurück";
@@ -2709,6 +2744,7 @@
     var Mute$2 = "Stumm";
     var On$2 = "Ein";
     var Off$2 = "Aus";
+    var Lowercase$2 = "Kleinbuchstaben";
     var de = {
       Back: Back$2,
       Enable: Enable$2,
@@ -3001,7 +3037,11 @@
       "Casual chat formatting": "Lockere Chatformatierung",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Schreibt den ersten Buchstaben klein und entfernt automatische Schlusspunkte. Ausschalten, um Großschreibung und Zeichensetzung der Transkription beizubehalten.",
       On: On$2,
-      Off: Off$2
+      Off: Off$2,
+      "Game term spelling": "Schreibweise von Spielbegriffen",
+      "Game spelling": "Spielschreibweise",
+      Lowercase: Lowercase$2,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Korrigiert falsch erkannte Spielnamen auf Englisch. Spielschreibweise ändert jeden Spielbegriff, auch Abkürzungen (lfg → LFG); Kleinbuchstaben schreibt jeden Spielbegriff klein; Aus lässt die Transkription unverändert."
     };
 
     var Back$1 = "Retour";
@@ -3049,6 +3089,7 @@
     var Mute$1 = "Couper le son";
     var On$1 = "Activé";
     var Off$1 = "Désactivé";
+    var Lowercase$1 = "Minuscules";
     var fr = {
       Back: Back$1,
       Enable: Enable$1,
@@ -3341,7 +3382,11 @@
       "Casual chat formatting": "Mise en forme du chat informel",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Met la première lettre en minuscule et supprime les points finaux automatiques. Désactivez pour conserver les majuscules et la ponctuation de la transcription.",
       On: On$1,
-      Off: Off$1
+      Off: Off$1,
+      "Game term spelling": "Orthographe des termes du jeu",
+      "Game spelling": "Orthographe du jeu",
+      Lowercase: Lowercase$1,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrige les noms du jeu mal reconnus en anglais. Orthographe du jeu modifie chaque terme du jeu, y compris les abréviations (lfg → LFG) ; Minuscules écrit chaque terme du jeu en minuscules ; Désactivé laisse la transcription inchangée."
     };
 
     var Back = "返回";
@@ -3389,6 +3434,7 @@
     var Mute = "静音";
     var On = "开启";
     var Off = "关闭";
+    var Lowercase = "小写";
     var zh = {
       Back: Back,
       Enable: Enable,
@@ -3681,7 +3727,11 @@
       "Casual chat formatting": "休闲聊天格式",
       "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "将首字母转为小写并移除自动添加的句末句点。关闭以保留转录的大小写和标点。",
       On: On,
-      Off: Off
+      Off: Off,
+      "Game term spelling": "游戏术语拼写",
+      "Game spelling": "游戏拼写",
+      Lowercase: Lowercase,
+      "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "纠正英语中识别错误的游戏名称。游戏拼写会更改所有游戏术语，包括缩写（lfg → LFG）；小写会将所有游戏术语写成小写；关闭则保持转写不变。"
     };
 
     const catalogs = { en: en$1, es, ru, pt, pl, ko, ja, de, fr, zh };
@@ -12256,7 +12306,12 @@
                 React__default["default"].createElement(deckyFrontendLib.Focusable, { className: "inline", "flow-children": "row", "data-nav-row": true },
                     React__default["default"].createElement("span", null, t("Casual chat formatting")),
                     React__default["default"].createElement(deckyFrontendLib.Dropdown, { menuLabel: t("Casual chat formatting"), disabled: disabled, selectedOption: profile.casual_case ? "on" : "off", rgOptions: [{ data: "on", label: t("On") }, { data: "off", label: t("Off") }], onChange: option => update({ ...profile, casual_case: option.data === "on" }) })),
-                React__default["default"].createElement("p", { className: "hint" }, t("Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation."))),
+                React__default["default"].createElement("p", { className: "hint" }, t("Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.")),
+                profile.term_casing !== undefined && React__default["default"].createElement(React__default["default"].Fragment, null,
+                    React__default["default"].createElement(deckyFrontendLib.Focusable, { className: "inline", "flow-children": "row", "data-nav-row": true },
+                        React__default["default"].createElement("span", null, t("Game term spelling")),
+                        React__default["default"].createElement(deckyFrontendLib.Dropdown, { menuLabel: t("Game term spelling"), disabled: disabled, selectedOption: profile.term_casing, rgOptions: [{ data: "game", label: t("Game spelling") }, { data: "lower", label: t("Lowercase") }, { data: "off", label: t("Off") }], onChange: option => update({ ...profile, term_casing: option.data }) })),
+                    React__default["default"].createElement("p", { className: "hint" }, t("Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.")))),
             profile && tab === "channels" && React__default["default"].createElement(deckyFrontendLib.Focusable, { className: "workspace", "flow-children": "row" },
                 React__default["default"].createElement(deckyFrontendLib.Focusable, { className: "channel-list", "flow-children": "column", onGamepadDirection: navigate },
                     React__default["default"].createElement(EditorTextField, { label: t("Search channels"), value: search, disabled: disabled, onChange: event => setSearch(event.target.value) }),

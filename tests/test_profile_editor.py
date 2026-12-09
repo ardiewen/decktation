@@ -151,3 +151,25 @@ def test_casual_formatting_save_applies_to_review_and_round_trips(editor, monkey
 def test_casual_formatting_rejects_non_boolean(editor, tmp_path, value):
     assert not asyncio.run(editor.save_profile_editor("wow", {**profile(), "casual_case": value}))["success"]
     assert not (tmp_path / "profiles.json").exists()
+
+
+@pytest.mark.parametrize("casing", ["game", "lower", "off"])
+def test_term_casing_saves_per_dictionary_profile_and_applies(editor, monkeypatch, casing):
+    voice = WoWVoiceChat(lazy_load=True, preset=backend._load_game_presets()["wow_forever"])
+    monkeypatch.setattr(backend.Plugin, "voice_service", voice)
+    monkeypatch.setattr(backend.Plugin, "active_preset", "wow_forever")
+    assert asyncio.run(editor.get_profile_editor("wow_forever"))["profile"]["term_casing"] == "game"
+    assert asyncio.run(editor.save_profile_editor(
+        "wow_forever", {**profile(), "term_casing": casing}))["success"]
+    assert asyncio.run(editor.get_profile_editor("wow_forever"))["profile"]["term_casing"] == casing
+    assert voice.term_casing == casing
+    assert asyncio.run(editor.save_profile_editor("wow", profile()))["success"]
+    assert "term_casing" not in asyncio.run(editor.get_profile_editor("wow"))["profile"]
+    assert "term_casing" not in backend._load_game_presets()["wow"]
+
+
+@pytest.mark.parametrize("value", ["Game", "upper", 1, None])
+def test_term_casing_rejects_unknown_values(editor, tmp_path, value):
+    assert not asyncio.run(editor.save_profile_editor(
+        "wow_forever", {**profile(), "term_casing": value}))["success"]
+    assert not (tmp_path / "profiles.json").exists()

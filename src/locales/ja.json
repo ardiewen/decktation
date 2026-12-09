@@ -290,5 +290,9 @@
   "Casual chat formatting": "カジュアルなチャット書式",
   "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "先頭の文字を小文字にし、自動で付いた末尾のピリオドを削除します。オフにすると、文字起こしの大文字・小文字と句読点を保持します。",
   "On": "オン",
-  "Off": "オフ"
+  "Off": "オフ",
+  "Game term spelling": "ゲーム用語の表記",
+  "Game spelling": "ゲーム内表記",
+  "Lowercase": "小文字",
+  "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "英語で誤認識されたゲーム内の名前を修正します。ゲーム内表記は略語を含むすべてのゲーム用語を変更します（lfg → LFG）。小文字はすべてのゲーム用語を小文字で書きます。オフにすると文字起こしを変更しません。"
 }

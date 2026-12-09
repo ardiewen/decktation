@@ -290,5 +290,9 @@
   "Casual chat formatting": "Casual chat formatting",
   "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.",
   "On": "On",
-  "Off": "Off"
+  "Off": "Off",
+  "Game term spelling": "Game term spelling",
+  "Game spelling": "Game spelling",
+  "Lowercase": "Lowercase",
+  "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged."
 }

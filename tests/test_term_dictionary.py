@@ -144,3 +144,15 @@ def test_large_dictionary_stays_fast():
             dictionary.correct(message)
             timings.append(time.perf_counter() - started)
         assert min(timings) < 0.02
+
+
+def test_starts_with_term_needs_the_game_spelling_first():
+    assert DICTIONARY.starts_with_term("Elwynn Forest has wolves")
+    assert DICTIONARY.starts_with_term("LFG Uldaman")
+    assert not DICTIONARY.starts_with_term("elwynn forest has wolves")
+    assert not DICTIONARY.starts_with_term("wolves in Elwynn Forest")
+    assert not DICTIONARY.starts_with_term("")
+
+
+def test_first_word_channels_are_loaded():
+    assert DICTIONARY.first_word_channels == {"guide": "guild"}

@@ -18,6 +18,7 @@ type Profile = {
     channel_trigger_language?: string;
     default_channel: string;
     casual_case: boolean;
+    term_casing?: "game" | "lower" | "off";
     chat_send_key?: "enter" | "controller_a" | null;
 };
 type Preset = { id: string; name: string };
@@ -348,6 +349,14 @@ export function ProfileEditor() {
                     onChange={option => update({ ...profile, casual_case:option.data === "on" })} />
             </Focusable>
             <p className="hint">{t("Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.")}</p>
+            {profile.term_casing !== undefined && <><Focusable className="inline" flow-children="row" data-nav-row>
+                <span>{t("Game term spelling")}</span>
+                <Dropdown menuLabel={t("Game term spelling")} disabled={disabled}
+                    selectedOption={profile.term_casing}
+                    rgOptions={[{ data:"game", label:t("Game spelling") }, { data:"lower", label:t("Lowercase") }, { data:"off", label:t("Off") }]}
+                    onChange={option => update({ ...profile, term_casing:option.data as "game" | "lower" | "off" })} />
+            </Focusable>
+            <p className="hint">{t("Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.")}</p></>}
         </Focusable>}
         {profile && tab === "channels" && <Focusable className="workspace" flow-children="row">
             <Focusable className="channel-list" flow-children="column" onGamepadDirection={navigate}><EditorTextField label={t("Search channels")} value={search} disabled={disabled} onChange={event => setSearch(event.target.value)} />

@@ -36,3 +36,12 @@ IDLE, documentation, tests and bytecode caches are omitted. Retained standard
 library modules and native extensions support the engine's HTTPS, subprocess,
 threading, audio, JSON and file-handling needs. No system Python installation
 or runtime package download is required on the device.
+
+## WoW Forever game-term dictionary
+
+`wow_forever_dictionary.json` (source: `defaults/wow_forever_dictionary.json`)
+lists World of Warcraft zone, dungeon, character, and spell names so that
+misheard dictation can be corrected on the device. These names are trademarks or
+other property of Blizzard Entertainment, Inc. Decktation is not affiliated with
+or endorsed by Blizzard Entertainment. The dictionary data file is not covered
+by Decktation's MIT license.

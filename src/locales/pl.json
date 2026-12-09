@@ -290,5 +290,9 @@
   "Casual chat formatting": "Swobodne formatowanie czatu",
   "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Zmienia pierwszą literę na małą i usuwa automatyczne kropki końcowe. Wyłącz, aby zachować wielkie litery i interpunkcję transkrypcji.",
   "On": "Włączone",
-  "Off": "Wyłączone"
+  "Off": "Wyłączone",
+  "Game term spelling": "Pisownia terminów z gry",
+  "Game spelling": "Pisownia z gry",
+  "Lowercase": "Małe litery",
+  "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Poprawia błędnie rozpoznane nazwy z gry po angielsku. Pisownia z gry zmienia każdy termin z gry, także skróty (lfg → LFG); Małe litery zapisuje każdy termin z gry małymi literami; Wyłączone pozostawia transkrypcję bez zmian."
 }

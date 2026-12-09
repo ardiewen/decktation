@@ -61,7 +61,9 @@
     },
     "whisper_prompt": "",
     "context_file": "wow_context.json",
-    "casual_case": true
+    "casual_case": true,
+    "dictionary": "wow_forever_dictionary.json",
+    "term_casing": "game"
   },
   "guildwars2": {
     "name": "Guild Wars 2",

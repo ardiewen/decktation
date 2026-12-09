@@ -290,5 +290,9 @@
   "Casual chat formatting": "Formato de chat informal",
   "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "Convierte la primera letra a minúscula y elimina los puntos finales automáticos. Desactívalo para conservar las mayúsculas y la puntuación de la transcripción.",
   "On": "Activado",
-  "Off": "Desactivado"
+  "Off": "Desactivado",
+  "Game term spelling": "Ortografía de términos del juego",
+  "Game spelling": "Ortografía del juego",
+  "Lowercase": "Minúsculas",
+  "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "Corrige nombres del juego mal reconocidos en inglés. Ortografía del juego cambia todos los términos del juego, incluidas las abreviaturas (lfg → LFG); Minúsculas escribe todos los términos del juego en minúsculas; Desactivado deja la transcripción sin cambios."
 }

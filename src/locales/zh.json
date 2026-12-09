@@ -290,5 +290,9 @@
   "Casual chat formatting": "休闲聊天格式",
   "Lowercase the first letter and remove automatic trailing periods. Turn off to preserve transcription capitalization and punctuation.": "将首字母转为小写并移除自动添加的句末句点。关闭以保留转录的大小写和标点。",
   "On": "开启",
-  "Off": "关闭"
+  "Off": "关闭",
+  "Game term spelling": "游戏术语拼写",
+  "Game spelling": "游戏拼写",
+  "Lowercase": "小写",
+  "Corrects misheard game names in English. Game spelling changes every game term, including abbreviations (lfg → LFG); Lowercase writes every game term in lowercase; Off leaves transcripts unchanged.": "纠正英语中识别错误的游戏名称。游戏拼写会更改所有游戏术语，包括缩写（lfg → LFG）；小写会将所有游戏术语写成小写；关闭则保持转写不变。"
 }

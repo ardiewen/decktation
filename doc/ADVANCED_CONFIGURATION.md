@@ -34,6 +34,14 @@ not upload anything; sending each report remains a separate explicit action.
 
 In v0.3.24 and later, **Edit game profile → Sending → Casual chat formatting** controls whether the first letter is lowercased and automatic trailing periods are removed. Turn it off to preserve transcription capitalization and punctuation. The setting applies per profile immediately after saving; WoW, WoW Forever, and Guild Wars 2 default to On, while Generic defaults to Off.
 
+**Edit game profile → Sending → Game term spelling** appears only for profiles with a game-term dictionary. Today that is WoW Forever, which uses the bundled [`wow_forever_dictionary.json`](../defaults/wow_forever_dictionary.json). Decktation corrects misheard zone, dungeon, and spell names on the device after transcription, for example “meet me in elwin forest” becomes “meet me in Elwynn Forest”.
+
+- **Game spelling** (default) writes every game term as the game spells it, including abbreviations (“lfg” becomes “LFG”) and correctly heard words that match a term (“fireball” becomes “Fireball”). A term at the start of a message keeps its capital when casual chat formatting is on.
+- **Lowercase** writes every game term in lowercase (“elwynn forest”).
+- **Off** leaves transcripts unchanged.
+
+Correction runs only when the transcription language is English or Auto Detect (and with Parakeet), never for slash commands, and never on a spoken channel prefix. With correction on, “guide” as the first word selects guild chat when the profile has a guild channel, because the model often hears “guild” that way; “guide” elsewhere in a message is left alone.
+
 Decktation includes four presets defined in [`defaults/game_presets.json`](../defaults/game_presets.json):
 
 | Preset | Behavior |
@@ -184,6 +192,8 @@ Add another entry to `defaults/game_presets.json`. The `channels` keys must matc
   "chat_send_delay": 0
 }
 ```
+
+Optional `"dictionary"` names a game-term file beside `game_presets.json` (or in `defaults/`), and `"term_casing"` is `"game"`, `"lower"`, or `"off"`.
 
 `chat_open_key` can be `"enter"` or `null`. `chat_send_key` can be `"enter"`, `"controller_a"` (controller A / `BTN_SOUTH`), or `null` to leave chat unsent. The optional chat delays are in seconds. `whisper_prompt` supplies game vocabulary to the speech recognizer.
 

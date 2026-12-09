@@ -16,5 +16,6 @@
   ],
   "mishearings": [
     {"heard": "effigy", "term": "LFG", "needs_context": true}
-  ]
+  ],
+  "first_word_channels": {"guide": "guild"}
 }

@@ -292,3 +292,12 @@ def test_wow_forever_keeps_wow_channels_and_uses_enter():
     assert presets["wow"]["chat_send_key"] == "enter"
     for key in ("channels", "context_file", "default_channel", "chat_open_key"):
         assert presets["wow_forever"][key] == presets["wow"][key]
+
+
+def test_only_wow_forever_has_a_game_term_dictionary():
+    with open(PRESETS_FILE) as source:
+        presets = json.load(source)
+    assert {game for game, preset in presets.items() if "dictionary" in preset} == {"wow_forever"}
+    assert presets["wow_forever"]["term_casing"] == "game"
+    dictionary = os.path.join(os.path.dirname(PRESETS_FILE), presets["wow_forever"]["dictionary"])
+    assert os.path.exists(dictionary)

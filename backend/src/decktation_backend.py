@@ -1705,6 +1705,8 @@ class Plugin:
             "default_channel": profile.get("default_channel", "type"),
             "chat_send_key": profile.get("chat_send_key", "enter"),
             "casual_case": bool(profile.get("casual_case", False)),
+            # Only profiles with a game-term dictionary offer term casing.
+            **({"term_casing": profile.get("term_casing", "game")} if profile.get("dictionary") else {}),
         }}
 
     async def save_profile_editor(self, game: str, profile: dict):
@@ -1748,6 +1750,9 @@ class Plugin:
             casual_case = profile.get("casual_case", presets[game].get("casual_case", False))
             if type(casual_case) is not bool:
                 raise ValueError("Casual chat formatting must be a boolean.")
+            term_casing = profile.get("term_casing", presets[game].get("term_casing", "game"))
+            if term_casing not in ("game", "lower", "off"):
+                raise ValueError("Choose game spelling, lowercase, or off for game terms.")
             # Preserve overrides from whichever legacy profile file is active.
             existing = {}
             for name in ("profiles.json", "custom_presets.json", "game_presets.json"):
@@ -1764,6 +1769,8 @@ class Plugin:
             override["chat_send_key"] = send_key
             override["channel_trigger_language"] = trigger_language
             override["casual_case"] = casual_case
+            if presets[game].get("dictionary"):
+                override["term_casing"] = term_casing
             existing[game] = override
             path = os.path.join(CONFIG_DIR, "profiles.json")
             temporary = path + ".tmp"

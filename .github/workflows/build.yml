@@ -154,6 +154,8 @@ jobs:
           unzip -l build-output/decktation.zip | grep -q 'decktation/bin/haptic_feedback.py'
           unzip -l build-output/decktation.zip | grep -q 'decktation/game_presets.json'
           unzip -l build-output/decktation.zip | grep -q 'decktation/channel_languages.json'
+          unzip -l build-output/decktation.zip | grep -q 'decktation/wow_forever_dictionary.json'
+          unzip -l build-output/decktation.zip | grep -q 'decktation/bin/term_dictionary.py'
           unzip -l build-output/decktation.zip | grep -q 'cpython-311'
           unzip -l build-output/decktation.zip | grep -q 'decktation/bin/runtime/bin/python3.11'
           unzip -l build-output/decktation.zip | grep -q 'decktation/bin/runtime_worker.py'

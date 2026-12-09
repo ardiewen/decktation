@@ -44,6 +44,9 @@ class TermDictionary:
             tuple(map(_norm, entry["heard"].split())): entry for entry in data.get("mishearings", [])
         }
         self.max_words = max(map(len, [*self.terms, *self.mishearings]), default=1) + 2
+        # Misheard first words that select a chat channel ("guide" -> guild).
+        self.first_word_channels = {_norm(word): channel
+                                    for word, channel in data.get("first_word_channels", {}).items()}
 
     @classmethod
     def load(cls, path):
@@ -90,6 +93,15 @@ class TermDictionary:
         for begin, end, spelling in reversed(replacements):
             text = text[:begin] + spelling + text[end:]
         return text
+
+    def starts_with_term(self, text):
+        """Whether text begins with a game term in its game spelling ("Elwynn Forest has ...")."""
+        tokens = text.split()
+        if not tokens:
+            return False
+        core = re.sub(r"^\W+|(?:['\u2019]s)?\W*$", "", tokens[0])
+        match = self._match([_norm(token) for token in tokens], [False] * len(tokens), 0)
+        return bool(match) and not match[2] and core == match[1].split()[0]
 
     def _match(self, words, possessive, start):
         """Best (size, spelling, needs_context) for a span starting at start, or None."""
