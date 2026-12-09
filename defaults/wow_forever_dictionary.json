@@ -1,0 +1,20 @@
+{
+  "source": "Hand-written seed for development; to be replaced by the wago.tools WoW Forever export.",
+  "terms": [
+    "Elwynn Forest", "Goldshire", "Stormwind", "Stormwind City", "Ironforge", "Darnassus",
+    "Orgrimmar", "Thunder Bluff", "Undercity", "Durotar", "Mulgore", "The Barrens", "Westfall",
+    "Redridge Mountains", "Duskwood", "Stranglethorn Vale", "Badlands", "Tanaris",
+    "Riverglades", "Farholde Keep", "Rog'mar", "Powderfuse Port", "Krol'dok Stronghold",
+    "Deadmines", "Wailing Caverns", "Shadowfang Keep", "Scarlet Monastery", "Uldaman",
+    "Blackrock Depths", "Molten Core", "Onyxia", "Ragnaros",
+    "Frostbolt", "Fireball", "Arcane Intellect", "Power Word: Fortitude", "Rejuvenation",
+    "Healing Touch"
+  ],
+  "protected": [
+    "LFG", "LFM", "WTS", "WTB", "Org", "SW", "UC", "TB", "BRD", "UBRS", "LBRS", "SM", "SFK",
+    "WC", "MC", "BWL", "ZG", "AQ", "DPS", "prot", "ret", "resto"
+  ],
+  "mishearings": [
+    {"heard": "effigy", "term": "LFG", "needs_context": true}
+  ]
+}
