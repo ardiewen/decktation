@@ -374,7 +374,6 @@ class WoWVoiceChat:
         self.channel_commands = self.preset.get("channels") or self.default_channel_commands
         if self.last_channel not in self.channel_commands:
             self.last_channel = None
-        self.casual_case = bool(self.preset.get("casual_case", False))
         self.last_uncorrected_transcription = None  # In memory only, for a later local corpus tool.
         self._load_term_dictionary()
 
@@ -751,7 +750,7 @@ class WoWVoiceChat:
             ):
                 text = _replace_spoken_punctuation(text)
             self.last_uncorrected_transcription = str(text)
-            dictionary, casing = self._active_terms()
+            dictionary, casing, _ = self._active_terms()
             if dictionary and not (
                 isinstance(text, _TranscriptionText) and text.slash_command
             ):
@@ -800,7 +799,6 @@ class WoWVoiceChat:
         self.preset = preset
         self.default_channel = preset.get("default_channel", "say")
         self.channel_commands = preset.get("channels") or {"say": "", "type": ""}
-        self.casual_case = bool(preset.get("casual_case", False))
         self._load_term_dictionary()
         if self.last_channel not in self.channel_commands:
             self.last_channel = None
@@ -813,8 +811,13 @@ class WoWVoiceChat:
     def term_casing(self):
         return self._terms[1]
 
+    @property
+    def casual_case(self):
+        return self._terms[2]
+
     def _load_term_dictionary(self):
-        """Load the profile's game-term dictionary, resolved like channel_languages.json."""
+        """Load the profile's text formatting: dictionary (resolved like channel_languages.json),
+        term casing, and casual case."""
         dictionary = None
         casing = self.preset.get("term_casing", "game")
         if casing not in ("game", "lower", "off"):
@@ -832,18 +835,18 @@ class WoWVoiceChat:
             except Exception as error:
                 logger.warning("Could not load game-term dictionary %s: %s", name, error)
         # One assignment, so a transcription never sees a half-switched profile.
-        self._terms = (dictionary, casing)
+        self._terms = (dictionary, casing, bool(self.preset.get("casual_case", False)))
 
     def _active_terms(self):
-        """Snapshot (dictionary or None, casing); dictionaries are English, so other languages get None.
+        """Snapshot (dictionary or None, casing, casual case); dictionaries are English, so other languages get None.
 
         Auto Detect and Parakeet's automatic language count as English.
         """
-        dictionary, casing = self._terms
+        dictionary, casing, casual_case = self._terms
         language = None if self.model_size in PARAKEET_MODELS else self.transcription_language
         if casing == "off" or language not in (None, "en"):
             dictionary = None
-        return dictionary, casing
+        return dictionary, casing, casual_case
 
     def set_remember_last_channel(self, enabled, last_channel=None):
         """Configure whether unprefixed messages reuse the last spoken channel."""
@@ -866,13 +869,13 @@ class WoWVoiceChat:
             isinstance(text, _TranscriptionText) and text.spoken_terminal_period
         )
         text = text.strip()
-        dictionary, casing = self._active_terms()
+        dictionary, casing, casual_case = self._active_terms()
         selected = self._channel_prefix(text, dictionary)
         keep_first = dictionary is not None and casing == "game"
         if selected:
             channel, offset = selected
             message = text[offset:].strip()
-            if self.casual_case:
+            if casual_case:
                 message = _format_casual_message(
                     message, preserve_punctuation, keep_first and dictionary.starts_with_term(message))
             return channel, message, True
@@ -880,7 +883,7 @@ class WoWVoiceChat:
         channel = self.last_channel if (
             self.remember_last_channel and self.last_channel in self.channel_commands
         ) else self.default_channel
-        if self.casual_case:
+        if casual_case:
             text = _format_casual_message(
                 text, preserve_punctuation, keep_first and dictionary.starts_with_term(text))
         return channel, text, False

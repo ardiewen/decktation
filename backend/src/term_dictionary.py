@@ -45,9 +45,12 @@ class TermDictionary:
             self.buckets.setdefault(key[:2], {}).setdefault(len(compact), []).append(
                 (compact, key, term, matchers))
         self.protected = {_norm(word): word for word in data.get("protected", [])}
-        self.mishearings = {
-            tuple(map(_norm, entry["heard"].split())): entry for entry in data.get("mishearings", [])
-        }
+        self.mishearings = {}
+        for entry in data.get("mishearings", []):
+            if entry["term"].startswith("The "):
+                entry = {**entry, "term": entry["term"][4:]}  # Same optional "the" as terms.
+                self.the_terms.add(entry["term"])
+            self.mishearings[tuple(map(_norm, entry["heard"].split()))] = entry
         self.max_words = max(map(len, [*self.terms, *self.mishearings]), default=1) + 2
         # Misheard first words that select a chat channel ("guide" -> guild).
         self.first_word_channels = {_norm(word): channel
@@ -191,5 +194,10 @@ class TermDictionary:
             return None
         spelling_ratio = spelling_match.ratio()
         if not reaches(spelling_ratio, sound_ratio):
+            return None
+        # The last spoken word must sound like the term's ending, so a match never swallows a
+        # different word ("storm winds gate" is not Stormwind City).
+        if len(span) > 1 and difflib.SequenceMatcher(
+                None, span[-1], term_compact[-len(span[-1]):]).ratio() <= 0.5:
             return None
         return (spelling_ratio + sound_ratio) / 2 - penalty

@@ -1,12 +1,12 @@
 """Tests for static game-term correction."""
+import json
 from pathlib import Path
 
 import pytest
 from term_dictionary import TermDictionary
 
-DICTIONARY = TermDictionary.load(
-    Path(__file__).parent.parent / "defaults" / "wow_forever_dictionary.json"
-)
+DICTIONARY_PATH = Path(__file__).parent.parent / "defaults" / "wow_forever_dictionary.json"
+DICTIONARY = TermDictionary.load(DICTIONARY_PATH)
 
 
 @pytest.mark.parametrize("heard, expected", [
@@ -190,3 +190,30 @@ def test_starts_with_term_accepts_possessives_and_the(text):
 def test_starts_with_term_rejects_a_plain_the():
     assert not DICTIONARY.starts_with_term("The forest is quiet")
     assert not DICTIONARY.starts_with_term("the Barrens")
+
+
+@pytest.mark.parametrize("heard, expected", [
+    ("meet at storm winds gate", "meet at storm winds gate"),  # plural rule keeps "winds"
+    ("the storm winds gate is shut", "the storm winds gate is shut"),
+    ("meet at storm wind gate", "meet at Stormwind gate"),
+])
+def test_fuzzy_match_never_replaces_a_spoken_word(heard, expected):
+    assert DICTIONARY.correct(heard) == expected
+
+
+_COMMON_WORDS = ["gate", "is", "has", "today", "guards", "bank", "inn", "people", "quest", "group"]
+
+
+@pytest.mark.parametrize("term", [term for term in json.loads(DICTIONARY_PATH.read_text())["terms"]
+                                  if len(term.split()) > 1])
+def test_leading_words_plus_common_word_do_not_become_the_full_term(term):
+    leading = " ".join(term.split()[:-1]).lower()
+    for word in _COMMON_WORDS:
+        assert term not in DICTIONARY.correct(f"{leading} {word}")
+
+
+def test_mishearing_term_with_leading_the_keeps_one_article():
+    dictionary = TermDictionary({"terms": ["The Barrens"],
+                                 "mishearings": [{"heard": "bear ends", "term": "The Barrens"}]})
+    assert dictionary.correct("in the bear ends") == "in the Barrens"
+    assert dictionary.correct("bear ends chat") == "Barrens chat"

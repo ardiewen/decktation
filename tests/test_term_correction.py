@@ -194,3 +194,14 @@ def test_preset_switch_between_check_and_use_keeps_one_snapshot():
     assert text == "party, Elwynn Forest has wolves"
     voice.set_preset(PRESETS["wow_forever"])
     assert voice._parse_channel_and_text(text) == ("party", "Elwynn Forest has wolves", True)
+
+
+def test_preset_switch_swaps_casual_case_with_the_dictionary():
+    # casual_case belongs to the same snapshot, so a parse never mixes two profiles.
+    voice = service("Elwin forest has wolves")
+    voice.set_preset(PRESETS["generic"])
+    assert (voice.term_dictionary, voice.casual_case) == (None, False)
+    voice.set_preset(PRESETS["wow_forever"])
+    assert voice.casual_case is True and voice.term_dictionary is not None
+    with pytest.raises(AttributeError):
+        voice.casual_case = False  # Only set_preset changes it, together with the dictionary.
