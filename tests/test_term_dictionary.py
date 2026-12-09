@@ -70,3 +70,77 @@ def test_contextual_mishearing_needs_another_game_term():
 ])
 def test_plain_chat_is_unchanged(chat):
     assert DICTIONARY.correct(chat) == chat
+
+
+@pytest.mark.parametrize("heard, expected", [
+    ("orgrimmar's bank is busy", "Orgrimmar's bank is busy"),
+    ("meet at stormwind's gate", "meet at Stormwind's gate"),
+    ("iron forges", "iron forges"),  # a fuzzy match never drops a plural s
+    ("'elwin forest'", "'Elwynn Forest'"),
+    ('"elwin forest" is nice', '"Elwynn Forest" is nice'),
+])
+def test_suffixes_and_quotes_are_kept(heard, expected):
+    assert DICTIONARY.correct(heard) == expected
+
+
+@pytest.mark.parametrize("heard, expected", [
+    ("the mc burned an effigy", "the MC burned an effigy"),
+    ("what an effigy in org", "what an effigy in Org"),
+    ("the effigy, with lfg", "the effigy, with LFG"),
+    ("an effigy in sw", "an effigy in SW"),
+])
+def test_contextual_mishearing_needs_two_other_game_terms(heard, expected):
+    assert DICTIONARY.correct(heard) == expected
+
+
+@pytest.mark.parametrize("text", ["hello  there\nnext", "   ", "", "line one\n"])
+def test_unchanged_text_is_returned_exactly(text):
+    assert DICTIONARY.correct(text) == text
+
+
+def test_only_matched_spans_are_replaced():
+    assert DICTIONARY.correct("go  to\telwin forest\n now") == "go  to\tElwynn Forest\n now"
+
+
+def test_lowercase_protected_word_keeps_capitalized_token():
+    assert DICTIONARY.correct("Prot warrior lfg") == "Prot warrior LFG"
+
+
+def test_multi_word_term_can_start_with_a_protected_word():
+    dictionary = TermDictionary({"terms": ["Ret Aura"], "protected": ["ret"]})
+    assert dictionary.correct("ret aura on") == "Ret Aura on"
+    assert dictionary.correct("ret pally") == "ret pally"
+    dictionary = TermDictionary({"terms": ["Ret Aura"],
+                                 "mishearings": [{"heard": "ret", "term": "Retribution"}]})
+    assert dictionary.correct("ret aura on") == "Ret Aura on"
+    assert dictionary.correct("ret pally") == "Retribution pally"
+
+
+def test_unknown_casing_is_rejected():
+    with pytest.raises(ValueError):
+        DICTIONARY.correct("elwin forest", "Game")
+
+
+def test_large_dictionary_stays_fast():
+    # Perf check: 5,000 synthetic terms must not make a 20-word message slow.
+    import random
+    import time
+    rng = random.Random(1)
+    syllables = "ka ro mi el wyn dor thal gar an is ur ost bel fen mor ash rin vel tor zul".split()
+
+    def word():
+        return "".join(rng.choice(syllables) for _ in range(rng.randint(2, 4))).capitalize()
+
+    terms = [" ".join(word() for _ in range(rng.choice([1, 1, 2, 2, 3]))) for _ in range(5000)]
+    dictionary = TermDictionary({"terms": terms + ["Elwynn Forest", "Stormwind"], "protected": ["LFG"]})
+    messages = [
+        "meet me in elwin forest after we finish the quest and then we can go to stormwind together okay",
+        "anyone around ashen valley want to group up for the elite quest near the old tower east of the lake",
+    ]
+    for message in messages:
+        timings = []
+        for _ in range(3):  # Best of three ignores scheduler noise on shared CI runners.
+            started = time.perf_counter()
+            dictionary.correct(message)
+            timings.append(time.perf_counter() - started)
+        assert min(timings) < 0.02

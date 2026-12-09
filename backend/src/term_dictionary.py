@@ -28,13 +28,17 @@ def _sound(text):
 class TermDictionary:
     def __init__(self, data):
         self.terms = {}  # normalized words tuple -> game spelling
-        self.buckets = {}  # first two sound-key characters -> [(compact, key, spelling)]
+        # first two sound-key characters -> compact length -> [(compact, key, spelling, matchers)]
+        self.buckets = {}
         for term in data.get("terms", []):
             words = tuple(filter(None, map(_norm, term.split())))
             self.terms[words] = term
             compact = "".join(words)
             key = _sound(compact)
-            self.buckets.setdefault(key[:2], []).append((compact, key, term))
+            # Matchers keep each term's precomputed side, so a comparison only indexes the span.
+            matchers = (difflib.SequenceMatcher(None, "", compact), difflib.SequenceMatcher(None, "", key))
+            self.buckets.setdefault(key[:2], {}).setdefault(len(compact), []).append(
+                (compact, key, term, matchers))
         self.protected = {_norm(word): word for word in data.get("protected", [])}
         self.mishearings = {
             tuple(map(_norm, entry["heard"].split())): entry for entry in data.get("mishearings", [])
@@ -48,44 +52,68 @@ class TermDictionary:
 
     def correct(self, text, casing="game"):
         """Return text with game terms in their game spelling ("game"), lowercased ("lower"), or unchanged ("off")."""
+        if casing not in ("game", "lower", "off"):
+            raise ValueError(f"Unknown term casing: {casing!r}")
         if casing == "off" or not text:
             return text
-        tokens = text.split()
-        words = [_norm(token) for token in tokens]
-        out, needs_context, found_term = [], [], False
+        # (start, end, lead, core, trail) per whitespace-separated token; a possessive 's is trail.
+        tokens = []
+        for token in re.finditer(r"\S+", text):
+            value = token.group()
+            lead = re.match(r"^\W*", value).group()
+            trail = re.search(r"(?:['\u2019]s)?\W*$", value[len(lead):]).group()
+            tokens.append((token.start(), token.end(), lead, value[len(lead):len(value) - len(trail)], trail))
+        words = [_norm(core) for _, _, _, core, _ in tokens]
+        possessive = [bool(re.match(r"['\u2019]s", trail)) for *_, trail in tokens]
+        replacements, conditional_found, term_count = [], [], 0
         i = 0
         while i < len(tokens):
-            match = self._match(words, i)
+            match = self._match(words, possessive, i)
             if match is None:
-                out.append(tokens[i])
                 i += 1
                 continue
             size, spelling, conditional = match
-            lead = re.match(r"^[^\w']*", tokens[i]).group()
-            trail = re.search(r"[^\w']*$", tokens[i + size - 1]).group()
-            spelling = spelling.lower() if casing == "lower" else spelling
+            first, last = tokens[i], tokens[i + size - 1]
+            if casing == "lower":
+                spelling = spelling.lower()
+            elif spelling.islower():
+                spelling = first[3]  # A lowercase game spelling (prot) keeps the speaker's capital.
             if conditional:
-                needs_context.append((len(out), " ".join(tokens[i:i + size])))
+                conditional_found.append(len(replacements))
             else:
-                found_term = True
-            out.append(lead + spelling + trail)
+                term_count += 1
+            replacements.append((first[0] + len(first[2]), last[1] - len(last[4]), spelling))
             i += size
-        # A mishearing rule that needs context only applies when the message has another game term.
-        if not found_term:
-            for position, original in needs_context:
-                out[position] = original
-        return " ".join(out)
+        # A mishearing rule that needs context only applies when the message has two other game terms.
+        if term_count < 2:
+            replacements = [r for n, r in enumerate(replacements) if n not in conditional_found]
+        for begin, end, spelling in reversed(replacements):
+            text = text[:begin] + spelling + text[end:]
+        return text
 
-    def _match(self, words, start):
+    def _match(self, words, possessive, start):
         """Best (size, spelling, needs_context) for a span starting at start, or None."""
         if not words[start]:
             return None
+        limit = min(self.max_words, len(words) - start)
+        for size in range(1, limit + 1):
+            if not words[start + size - 1]:
+                limit = size - 1
+                break
+            if possessive[start + size - 1]:
+                limit = size  # A possessive ends a name.
+                break
+        # An exact multi-word term beats a shorter protected word or mishearing at the same start.
+        for size in range(limit, 1, -1):
+            span = tuple(words[start:start + size])
+            if span in self.terms:
+                return size, self.terms[span], False
         if words[start] in self.protected:
             return 1, self.protected[words[start]], False
         best = None
-        for size in range(1, min(self.max_words, len(words) - start) + 1):
+        for size in range(1, limit + 1):
             span = tuple(words[start:start + size])
-            if not all(span) or any(word in self.protected for word in span):
+            if any(word in self.protected for word in span):
                 break
             if span in self.mishearings:
                 entry = self.mishearings[span]
@@ -95,19 +123,51 @@ class TermDictionary:
                 continue
             compact = "".join(span)
             key = _sound(compact)
-            for term_compact, term_key, spelling in self.buckets.get(key[:2], ()):
-                term_words = spelling.lower().split()
-                if ((span[0] in _EDGE_WORDS and term_words[0] != span[0])
-                        or (span[-1] in _EDGE_WORDS and term_words[-1] != span[-1])):
-                    continue
-                length_gap = abs(len(compact) - len(term_compact)) / max(len(compact), len(term_compact))
-                if length_gap > 1 / 3:
-                    continue  # The length penalty alone keeps it below the threshold.
-                score = (difflib.SequenceMatcher(None, compact, term_compact).ratio()
-                         + difflib.SequenceMatcher(None, key, term_key).ratio()) / 2
-                score -= 0.6 * length_gap
-                if len(term_compact) < 6:
-                    score -= 0.1  # Short names need stronger evidence.
-                if score >= _THRESHOLD and (best is None or score > best[0]):
-                    best = (score, size, spelling)
+            lengths = self.buckets.get(key[:2], {})
+            # Beyond a quarter length gap the penalty alone keeps a candidate below the threshold.
+            for length in range(-(-len(compact) * 3 // 4), len(compact) * 4 // 3 + 1):
+                gap = abs(len(compact) - length) / max(len(compact), length)
+                penalty = 0.6 * gap + (0.1 if length < 6 else 0)  # Short names need stronger evidence.
+                # Upper bound of the spelling ratio from lengths alone.
+                spelling_bound = 2 * min(len(compact), length) / (len(compact) + length)
+                for term_compact, term_key, spelling, matchers in lengths.get(length, ()):
+                    sound_bound = 2 * min(len(key), len(term_key)) / (len(key) + len(term_key) or 1)
+                    if (spelling_bound + sound_bound) / 2 - penalty < _THRESHOLD:
+                        continue
+                    score = self._score(span, compact, key, term_compact, spelling, matchers,
+                                        penalty, best and best[0])
+                    if score is not None:
+                        best = (score, size, spelling)
         return best and (best[1], best[2], False)
+
+    @staticmethod
+    def _score(span, compact, key, term_compact, spelling, matchers, penalty, best):
+        """Fuzzy score of a span against a term, or None unless it reaches the threshold and beats best."""
+        def reaches(spelling_ratio, sound_ratio):
+            score = (spelling_ratio + sound_ratio) / 2 - penalty
+            return score >= _THRESHOLD and (best is None or score > best)
+        if compact.endswith("s") and not term_compact.endswith("s"):
+            return None  # Never drop a plural s ("iron forges" is not Ironforge).
+        term_words = spelling.lower().split()
+        if ((span[0] in _EDGE_WORDS and term_words[0] != span[0])
+                or (span[-1] in _EDGE_WORDS and term_words[-1] != span[-1])):
+            return None
+        spelling_match, sound_match = matchers
+        spelling_match.set_seq1(compact)
+        sound_match.set_seq1(key)
+        # Each ratio starts as an upper bound (quick_ratio) and is refined only while the
+        # candidate can still win, so results match computing both ratios outright.
+        spelling_ratio = 1.0
+        sound_ratio = sound_match.quick_ratio()
+        if not reaches(spelling_ratio, sound_ratio):
+            return None
+        spelling_ratio = spelling_match.quick_ratio()
+        if not reaches(spelling_ratio, sound_ratio):
+            return None
+        sound_ratio = sound_match.ratio()
+        if not reaches(spelling_ratio, sound_ratio):
+            return None
+        spelling_ratio = spelling_match.ratio()
+        if not reaches(spelling_ratio, sound_ratio):
+            return None
+        return (spelling_ratio + sound_ratio) / 2 - penalty
